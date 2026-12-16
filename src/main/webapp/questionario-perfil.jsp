@@ -33,6 +33,7 @@
     <a class="brand" href="<%= request.getContextPath() %>/recomendacoes">🐾 PetMatch</a>
     <nav class="nav-links">
       <a href="<%= request.getContextPath() %>/recomendacoes">Vitrine</a>
+      <a href="<%= request.getContextPath() %>/painel-adotante.jsp">Minhas Adoções</a>
       <a href="<%= request.getContextPath() %>/logout">Sair</a>
     </nav>
   </header>

@@ -46,6 +46,7 @@
       <% if (usuarioLogado != null) { %>
         <% if (usuarioLogado.isAdotante()) { %>
           <a href="<%= request.getContextPath() %>/questionario-perfil">Meu Perfil TOPSIS</a>
+          <a href="<%= request.getContextPath() %>/painel-adotante.jsp">Minhas Adoções</a>
         <% } else { %>
           <a href="<%= request.getContextPath() %>/painel-protetor.jsp">Meu Painel</a>
           <a href="<%= request.getContextPath() %>/cadastro-pet">Cadastrar pet</a>

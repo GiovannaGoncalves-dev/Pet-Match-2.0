@@ -376,3 +376,23 @@ body {
   color: #fff;
   white-space: nowrap;
 }
+
+.btn-whatsapp {
+  background: #16a34a;
+}
+
+.btn-whatsapp:hover {
+  background: #15803d;
+}
+
+.badge-warning {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.badge-danger {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fecaca;
+}

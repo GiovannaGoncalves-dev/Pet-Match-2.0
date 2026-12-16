@@ -34,7 +34,10 @@
       <a href="<%= request.getContextPath() %>/pets">Vitrine</a>
       <% if (usuarioLogado != null) { %>
         <% if (usuarioLogado.isAnunciante()) { %>
+          <a href="<%= request.getContextPath() %>/painel-protetor.jsp">Meu Painel</a>
           <a href="<%= request.getContextPath() %>/cadastro-pet">Cadastrar pet</a>
+        <% } else { %>
+          <a href="<%= request.getContextPath() %>/painel-adotante.jsp">Minhas Adoções</a>
         <% } %>
         <a href="<%= request.getContextPath() %>/logout">Sair</a>
       <% } else { %>
@@ -94,6 +97,20 @@
           <p style="margin-top: 0.75rem; color: var(--muted);">
             <strong>Responsável:</strong> <%= pet.getNomeAnunciante() %>
           </p>
+
+          <%
+              String telLimpo = pet.getWhatsappAnunciante() != null
+                  ? pet.getWhatsappAnunciante().replaceAll("\\D", "")
+                  : "";
+              if (!telLimpo.isEmpty() && !telLimpo.startsWith("55")) {
+                  telLimpo = "55" + telLimpo;
+              }
+          %>
+          <% if (!telLimpo.isEmpty() && !ehDono) { %>
+            <div style="margin-top: 0.85rem;">
+              <a class="btn btn-whatsapp" style="display: inline-block; width: auto; text-decoration: none;" href="https://wa.me/<%= telLimpo %>" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
+            </div>
+          <% } %>
 
           <% if (ehDono) { %>
             <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
