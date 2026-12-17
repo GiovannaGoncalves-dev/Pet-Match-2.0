@@ -17,7 +17,9 @@ import java.util.List;
 public class PetDAO {
 
     private static final String SELECT_BASE = """
-        SELECT p.*, a.nome AS nome_anunciante, a.telefone_whatsapp AS whatsapp_anunciante
+        SELECT p.*, a.nome AS nome_anunciante, a.telefone_whatsapp AS whatsapp_anunciante,
+               (SELECT COUNT(*) FROM solicitacoes_adocao s
+                WHERE s.id_pet = p.id_pet AND s.status_solicitacao <> 'Recusada') AS total_solicitacoes
         FROM pets p
         INNER JOIN anunciantes a ON p.id_anunciante = a.id_anunciante
         """;
@@ -151,6 +153,14 @@ public class PetDAO {
     }
 
     /**
+     * Lista todos os pets visíveis na vitrine ('Disponível' e 'Em Triagem').
+     */
+    public List<Pet> listarParaVitrine() throws SQLException {
+        String sql = SELECT_BASE + " WHERE p.status IN ('Disponível', 'Em Triagem') ORDER BY p.id_pet DESC";
+        return executarConsultaLista(sql, null);
+    }
+
+    /**
      * Lista todos os pets cadastrados por um anunciante específico.
      */
     public List<Pet> listarPorAnunciante(int idAnunciante) throws SQLException {
@@ -230,6 +240,7 @@ public class PetDAO {
         pet.setIndiceSaude(rs.getInt("indice_saude"));
         pet.setNomeAnunciante(rs.getString("nome_anunciante"));
         pet.setWhatsappAnunciante(rs.getString("whatsapp_anunciante"));
+        pet.setTotalSolicitacoes(rs.getInt("total_solicitacoes"));
         return pet;
     }
 }

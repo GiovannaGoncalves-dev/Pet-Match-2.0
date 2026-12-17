@@ -26,6 +26,7 @@ public class SolicitacaoAdocao {
     private String nomePet;
     private String especiePet;
     private String statusPet;
+    private String fotoPet;
     private String nomeAdotante;
     private String emailAdotante;
     private String telefoneAdotante;
@@ -122,6 +123,14 @@ public class SolicitacaoAdocao {
 
     public void setStatusPet(String statusPet) {
         this.statusPet = statusPet;
+    }
+
+    public String getFotoPet() {
+        return fotoPet;
+    }
+
+    public void setFotoPet(String fotoPet) {
+        this.fotoPet = fotoPet;
     }
 
     public String getNomeAdotante() {

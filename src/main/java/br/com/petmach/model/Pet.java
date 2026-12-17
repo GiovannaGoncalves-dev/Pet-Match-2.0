@@ -31,9 +31,10 @@ public class Pet {
     private int custoManutencao = 3;     // 1=Baixo custo .. 5=Alto custo (CC)
     private int indiceSaude = 1;         // 1=Sem protocolo .. 5=Completo (CB)
 
-    // Campos auxiliares preenchidos por JOIN com anunciantes (exibição/WhatsApp)
+    // Campos auxiliares preenchidos por JOIN com anunciantes / solicitacoes_adocao
     private String nomeAnunciante;
     private String whatsappAnunciante;
+    private int totalSolicitacoes;
 
     public Pet() {
     }
@@ -241,5 +242,13 @@ public class Pet {
 
     public void setWhatsappAnunciante(String whatsappAnunciante) {
         this.whatsappAnunciante = whatsappAnunciante;
+    }
+
+    public int getTotalSolicitacoes() {
+        return totalSolicitacoes;
+    }
+
+    public void setTotalSolicitacoes(int totalSolicitacoes) {
+        this.totalSolicitacoes = totalSolicitacoes;
     }
 }

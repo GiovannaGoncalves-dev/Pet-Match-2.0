@@ -5,7 +5,9 @@ import br.com.petmach.model.Pet;
 import br.com.petmach.model.PetRanqueado;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Implementação do método multicritério TOPSIS
@@ -67,6 +69,41 @@ public class TopsisService {
     }
 
     /**
+     * Monta a vitrine completa mantendo TODOS os pets visíveis:
+     * primeiro os elegíveis ordenados pelo score TOPSIS, seguidos pelos demais pets.
+     */
+    public List<PetRanqueado> ranquearVitrineCompleta(List<Pet> todosPets, PerfilPreferencia perfil) {
+        if (todosPets == null || todosPets.isEmpty()) {
+            return List.of();
+        }
+        if (perfil == null) {
+            List<PetRanqueado> semPerfil = new ArrayList<>(todosPets.size());
+            for (Pet pet : todosPets) {
+                PetRanqueado item = new PetRanqueado(pet, 0.0, 0.0, 0.0);
+                item.setPosicaoRanking(0);
+                semPerfil.add(item);
+            }
+            return semPerfil;
+        }
+
+        List<PetRanqueado> ranqueados = ranquear(todosPets, perfil);
+        Set<Integer> idsRanqueados = new HashSet<>();
+        for (PetRanqueado item : ranqueados) {
+            idsRanqueados.add(item.getPet().getIdPet());
+        }
+
+        List<PetRanqueado> vitrine = new ArrayList<>(ranqueados);
+        for (Pet pet : todosPets) {
+            if (!idsRanqueados.contains(pet.getIdPet())) {
+                PetRanqueado restante = new PetRanqueado(pet, 0.0, 0.0, 0.0);
+                restante.setPosicaoRanking(0);
+                vitrine.add(restante);
+            }
+        }
+        return vitrine;
+    }
+
+    /**
      * Aplica os filtros eliminatórios (status, espécie preferida e necessidades especiais).
      */
     private List<Pet> filtrarElegiveis(List<Pet> candidatos, PerfilPreferencia perfil) {
@@ -78,7 +115,7 @@ public class TopsisService {
             if (pet == null) {
                 continue;
             }
-            if (pet.getStatus() != null && !"Disponível".equalsIgnoreCase(pet.getStatus())) {
+            if (pet.getStatus() != null && "Adotado".equalsIgnoreCase(pet.getStatus())) {
                 continue;
             }
             if (filtrarEspecie && !especiePref.equalsIgnoreCase(pet.getEspecie())) {

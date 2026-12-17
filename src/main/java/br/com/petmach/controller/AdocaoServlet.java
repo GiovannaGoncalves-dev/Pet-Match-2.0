@@ -107,7 +107,6 @@ public class AdocaoServlet extends HttpServlet {
             solicitacao.setStatusSolicitacao(SolicitacaoAdocao.STATUS_EM_TRIAGEM);
 
             solicitacaoDAO.criar(solicitacao);
-            petDAO.atualizarStatus(idPet, "Em Triagem");
 
             resp.sendRedirect(req.getContextPath() + "/detalhes-pet?id=" + idPet + "&msg=solicitado");
         } catch (SQLException e) {

@@ -1,7 +1,9 @@
 package br.com.petmach.controller;
 
+import br.com.petmach.dao.FavoritoDAO;
 import br.com.petmach.dao.PerfilPreferenciaDAO;
 import br.com.petmach.dao.PetDAO;
+import br.com.petmach.dao.SolicitacaoDAO;
 import br.com.petmach.model.PerfilPreferencia;
 import br.com.petmach.model.Pet;
 import br.com.petmach.model.PetRanqueado;
@@ -26,6 +28,8 @@ public class RecomendacaoServlet extends HttpServlet {
 
     private final PerfilPreferenciaDAO perfilDAO = new PerfilPreferenciaDAO();
     private final PetDAO petDAO = new PetDAO();
+    private final FavoritoDAO favoritoDAO = new FavoritoDAO();
+    private final SolicitacaoDAO solicitacaoDAO = new SolicitacaoDAO();
     private final TopsisService topsisService = new TopsisService();
 
     @Override
@@ -87,23 +91,27 @@ public class RecomendacaoServlet extends HttpServlet {
         throws ServletException, IOException {
 
         try {
-            List<Pet> disponiveis = petDAO.listarDisponiveis();
+            List<Pet> vitrinePets = petDAO.listarParaVitrine();
             HttpSession session = req.getSession(false);
             Usuario usuario = (session != null) ? (Usuario) session.getAttribute("usuarioLogado") : null;
 
             if (usuario != null && usuario.isAdotante()) {
+                req.setAttribute("idsFavoritos", favoritoDAO.listarIdsFavoritos(usuario.getId()));
+                req.setAttribute("statusSolicitacoesAdotante", solicitacaoDAO.mapearStatusPorAdotante(usuario.getId()));
                 PerfilPreferencia perfil = perfilDAO.buscarPorAdotante(usuario.getId());
                 if (perfil != null) {
-                    List<PetRanqueado> ranking = topsisService.ranquear(disponiveis, perfil);
-                    perfilDAO.salvarHistoricoRanking(usuario.getId(), ranking);
-                    req.setAttribute("ranking", ranking);
+                    List<PetRanqueado> apenasRanqueados = topsisService.ranquear(vitrinePets, perfil);
+                    perfilDAO.salvarHistoricoRanking(usuario.getId(), apenasRanqueados);
+
+                    List<PetRanqueado> vitrineCompleta = topsisService.ranquearVitrineCompleta(vitrinePets, perfil);
+                    req.setAttribute("ranking", vitrineCompleta);
                     req.setAttribute("perfil", perfil);
                 } else {
-                    req.setAttribute("pets", disponiveis);
+                    req.setAttribute("pets", vitrinePets);
                     req.setAttribute("perfilAusente", Boolean.TRUE);
                 }
             } else {
-                req.setAttribute("pets", disponiveis);
+                req.setAttribute("pets", vitrinePets);
             }
 
             req.getRequestDispatcher("/index.jsp").forward(req, resp);

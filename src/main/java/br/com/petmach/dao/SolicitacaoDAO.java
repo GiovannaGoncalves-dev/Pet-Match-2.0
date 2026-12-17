@@ -8,7 +8,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * DAO responsável pelas solicitações de adoção (tabela solicitacoes_adocao).
@@ -17,7 +19,7 @@ public class SolicitacaoDAO {
 
     private static final String SELECT_BASE = """
         SELECT s.*,
-               p.nome AS nome_pet, p.especie AS especie_pet, p.status AS status_pet,
+               p.nome AS nome_pet, p.especie AS especie_pet, p.status AS status_pet, p.foto_url AS foto_pet,
                ad.nome AS nome_adotante, ad.email AS email_adotante,
                ad.telefone AS telefone_adotante, ad.cidade AS cidade_adotante,
                an.nome AS nome_anunciante, an.telefone_whatsapp AS whatsapp_anunciante
@@ -113,6 +115,32 @@ public class SolicitacaoDAO {
     }
 
     /**
+     * Retorna um mapa {id_pet -> status_solicitacao} com o status mais recente
+     * das solicitações enviadas por um adotante.
+     */
+    public Map<Integer, String> mapearStatusPorAdotante(int idAdotante) throws SQLException {
+        Map<Integer, String> mapa = new HashMap<>();
+        String sql = """
+            SELECT id_pet, status_solicitacao
+            FROM solicitacoes_adocao
+            WHERE id_adotante = ?
+            ORDER BY id_solicitacao ASC
+            """;
+        try (
+            Connection conn = ConnectionFactory.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)
+        ) {
+            stmt.setInt(1, idAdotante);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    mapa.put(rs.getInt("id_pet"), rs.getString("status_solicitacao"));
+                }
+            }
+        }
+        return mapa;
+    }
+
+    /**
      * Atualiza o status da solicitação garantindo que pertence a um pet do anunciante.
      */
     public boolean atualizarStatus(int idSolicitacao, int idAnunciante, String novoStatus) throws SQLException {
@@ -162,6 +190,7 @@ public class SolicitacaoDAO {
         s.setNomePet(rs.getString("nome_pet"));
         s.setEspeciePet(rs.getString("especie_pet"));
         s.setStatusPet(rs.getString("status_pet"));
+        s.setFotoPet(rs.getString("foto_pet"));
         s.setNomeAdotante(rs.getString("nome_adotante"));
         s.setEmailAdotante(rs.getString("email_adotante"));
         s.setTelefoneAdotante(rs.getString("telefone_adotante"));
